@@ -46,4 +46,9 @@ class ElectionResource extends Resource
             'edit' => EditElection::route('/{record}/edit'),
         ];
     }
+
+    public static function canAccess(): bool
+    {
+        return auth()->user()?->isAdmin() ?? false;
+    }
 }

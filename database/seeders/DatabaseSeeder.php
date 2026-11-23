@@ -21,13 +21,19 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        // migrate:fresh menghapus tabel users, jadi akun panitia dibuat ulang di sini
-        User::firstOrCreate(
-            ['email' => 'admin@pilketos.test'],
-            ['name' => 'Panitia', 'password' => 'password'] // hanya untuk demo lokal
-        );
+        if (app()->isProduction()) {
+            $this->command->error('Seeder demo tidak boleh dijalankan di produksi.');
 
-        $election = Election::create([
+            return;
+        }
+
+        $admin = User::firstOrCreate(
+            ['email' => 'admin@pilketos.test'],
+            ['name' => 'Panitia', 'password' => 'password'] // hanya untuk lokal
+        );
+        $admin->forceFill(['role' => User::ROLE_ADMIN])->save();
+
+        $election = Election::updateOrCreate([
             'title' => 'Pemilihan Ketua OSIS 2026',
             'slug' => 'pilketos-2026',
             'organization' => 'MAN 1 Surakarta',
@@ -36,7 +42,7 @@ class DatabaseSeeder extends Seeder
             'ends_at' => now()->addHours(4),
         ]);
 
-        $election->candidates()->create([
+        $election->candidates()->updateOrCreate([
             'number' => '01',
             'name' => 'Arya Pratama',
             'running_mate' => 'Nisa Aulia',

@@ -68,7 +68,8 @@ class Dashboard extends BaseDashboard
                 ->requiresConfirmation()
                 ->modalHeading('Tutup pemilihan sekarang?')
                 ->modalDescription('Pemungutan suara dihentikan dan hasil akhir langsung ditampilkan. Pemilihan yang sudah ditutup tidak dapat dibuka kembali.')
-                ->visible(fn () => $this->selectedElection()?->phase() === 'open')
+                ->visible(fn () => auth()->user()?->isAdmin() 
+                    && $this->selectedElection()?->phase() === 'open')
                 ->action(function () {
                     $this->selectedElection()?->update(['status' => ElectionStatus::Closed]);
 

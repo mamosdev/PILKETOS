@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Elections\RelationManagers;
 
 use App\Filament\Imports\VoterImporter;
 use App\Models\Participation;
+use App\Models\AuditLog;
 use App\Support\TokenGenerator;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -15,6 +16,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Cache;
+
 
 class ParticipationsRelationManager extends RelationManager
 {
@@ -57,32 +59,35 @@ class ParticipationsRelationManager extends RelationManager
                     ->action(function () use ($election) {
                         set_time_limit(0);
 
-                        $cards = [];
+                    $cards = [];
 
-                        $election->participations()
-                            ->whereNull('token_hash')
-                            ->with('voter')
-                            ->chunkById(200, function ($chunk) use (&$cards) {
-                                foreach ($chunk as $participation) {
-                                    $token = TokenGenerator::make();
+                    $election
+                        ->participations()
+                        ->whereNull('token_hash')
+                        ->with('voter')
+                        ->chunkById(200, function ($chunk) use (&$cards) {
+                            foreach ($chunk as $participation) {
+                                $token = TokenGenerator::make();
+                                $participation->update([
+                                    'token_hash' => TokenGenerator::hash($token),
+                                    'token_issued_at' => now(),
+                                ]);
 
-                                    $participation->update([
-                                        'token_hash' => TokenGenerator::hash($token),
-                                        'token_issued_at' => now(),
-                                    ]);
+                                $cards[] = [
+                                    'name' => $participation->voter->name,
+                                    'group' => $participation->voter->group_name,
+                                    'identifier' => $participation->voter->identifier,
+                                    'token' => $token,
+                                ];
+                            }
+                        });
 
-                                    $cards[] = [
-                                        'name' => $participation->voter->name,
-                                        'group' => $participation->voter->group_name,
-                                        'identifier' => $participation->voter->identifier,
-                                        'token' => $token,
-                                    ];
-                                }
-                            });
+                        AuditLog::record('token.issued', $election, 'Menerbitkan token untuk '.count($cards).' pemilih', [
+                            'jumlah' => count($cards),
+                        ]);
 
                         if (empty($cards)) {
                             Notification::make()->title('Semua pemilih sudah punya token')->warning()->send();
-
                             return;
                         }
 
@@ -104,6 +109,8 @@ class ParticipationsRelationManager extends RelationManager
                             'token_hash' => TokenGenerator::hash($token),
                             'token_issued_at' => now(),
                         ]);
+
+                        AuditLog::record('token.reset', $record->election, 'Reset token: '.$record->voter->name.' (NISN '.$record->voter->identifier.')');
 
                         Notification::make()
                             ->title('Token baru untuk '.$record->voter->name)

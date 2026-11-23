@@ -31,6 +31,13 @@
         <button onclick="window.print()" class="px-5 py-2.5 rounded-xl bg-blue-800 text-white font-semibold">
             Cetak
         </button>
+        <form method="POST" action="{{ route('token-cards.purge', $election) }}">
+            @csrf
+            <button type="submit"
+                class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-800 font-semibold">
+                Selesai &amp; hapus dari server
+            </button>
+        </form>
     </div>
 
     <div class="max-w-5xl mx-auto grid grid-cols-2 gap-3">

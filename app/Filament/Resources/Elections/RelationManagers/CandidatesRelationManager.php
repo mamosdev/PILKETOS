@@ -33,6 +33,7 @@ class CandidatesRelationManager extends RelationManager
                 FileUpload::make('photo_path')
                     ->label('Foto')
                     ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
                     ->disk('public')
                     ->directory('candidates')
                     ->visibility('public')
