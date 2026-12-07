@@ -77,4 +77,11 @@ class Dashboard extends BaseDashboard
                 }),
         ];
     }
+
+    protected static bool $shouldRegisterNavigation = false;
+
+    public function mount(): void
+    {
+        $this->redirectRoute('committee');
+    }
 }

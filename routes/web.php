@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Models\AuditLog;
 
+use App\Livewire\CommitteeDashboard;
+
 // Cetak Token kartu pemilih
 Route::get('/cetak-token/{election}', function (Election $election) {
     abort_unless(auth()->user()?->isAdmin(), 403);
@@ -63,3 +65,5 @@ Route::post('/pemilihan/{election:slug}/keluar', function (Request $request, Ele
 
     return redirect()->route('portal', $election);
 })->name('voter.logout');
+
+Route::get('/panitia', CommitteeDashboard::class)->middleware('auth')->name('committee');
