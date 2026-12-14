@@ -1,0 +1,153 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/plus-jakarta-sans";
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/* ------------------------------------------------------------------
+   Menyamakan panel Kelola Data dengan prototipe glassmorphism:
+   font, latar mesh gradient, kartu kaca, bilah atas, dan sidebar.
+   ------------------------------------------------------------------ */
+
+:root {
+  --pk-font: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --pk-heading: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --pk-glass: rgba(255, 255, 255, 0.76);
+  --pk-glass-strong: rgba(255, 255, 255, 0.88);
+  --pk-glass-border: 1px solid rgba(255, 255, 255, 0.85);
+  --pk-glass-shadow: 0 8px 32px -4px rgba(15, 23, 42, 0.06), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
+}
+
+html,
+body,
+.fi-body {
+  font-family: var(--pk-font);
+}
+
+h1,
+h2,
+h3,
+h4,
+.fi-header-heading,
+.fi-section-header-heading,
+.fi-modal-heading,
+.fi-simple-header-heading {
+  font-family: var(--pk-heading);
+  letter-spacing: -0.01em;
+}
+
+.fi-header-heading {
+  font-weight: 800;
+}
+
+/* Latar mesh gradient */
+.fi-body {
+  color: #0F172A;
+  background-color: #F1F5F9;
+  background-image:
+    radial-gradient(at 8% 12%, rgba(59, 130, 246, 0.22) 0px, transparent 52%),
+    radial-gradient(at 88% 18%, rgba(99, 102, 241, 0.20) 0px, transparent 48%),
+    radial-gradient(at 76% 85%, rgba(245, 158, 11, 0.14) 0px, transparent 50%),
+    radial-gradient(at 15% 82%, rgba(14, 165, 233, 0.18) 0px, transparent 50%);
+  background-attachment: fixed;
+}
+
+.fi-layout,
+.fi-main-ctn,
+.fi-main {
+  background: transparent;
+}
+
+/* Bilah atas dan sidebar kaca */
+.fi-topbar,
+.fi-topbar nav {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  box-shadow: none;
+}
+
+.fi-sidebar {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-right: 1px solid rgba(226, 232, 240, 0.85);
+}
+
+.fi-sidebar-header,
+.fi-sidebar-nav {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Kartu: section, tabel, dan modal */
+.fi-section,
+.fi-ta-ctn,
+.fi-modal-window {
+  background: var(--pk-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: var(--pk-glass-border);
+  border-radius: 1.5rem;
+  box-shadow: var(--pk-glass-shadow);
+}
+
+.fi-modal-window {
+  background: var(--pk-glass-strong);
+}
+
+.fi-ta-ctn {
+  overflow: hidden;
+}
+
+/* Header tabel seperti tabel log prototipe */
+.fi-ta-header-cell {
+  background: rgba(241, 245, 249, 0.8);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Tombol dan input lebih membulat */
+.fi-btn {
+  border-radius: 0.75rem;
+  font-weight: 600;
+}
+
+.fi-input-wrp,
+.fi-select-input,
+.fi-fo-select {
+  border-radius: 0.75rem;
+}
+
+/* Halaman login Filament */
+.fi-simple-main {
+  background: var(--pk-glass-strong);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 1.5rem;
+  box-shadow: 0 12px 36px -6px rgba(15, 23, 42, 0.09);
+}
+
+/* Scrollbar kustom */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(241, 245, 249, 0.6);
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.6);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.8);
+}

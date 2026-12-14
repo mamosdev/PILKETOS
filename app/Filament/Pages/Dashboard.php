@@ -2,18 +2,20 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\Election;
 use App\Enums\ElectionStatus;
-use App\Filament\Widgets\CohortParticipationChart;
 use App\Filament\Widgets\ElectionStatsOverview;
+use App\Filament\Resources\Elections\ElectionResource;
 use App\Filament\Widgets\VoterLogTable;
 use App\Filament\Widgets\VoteResultsChart;
-use App\Models\Election;
+use App\Filament\Widgets\CohortParticipationChart;
+
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Notifications\Notification;
 use Filament\Pages\Dashboard as BaseDashboard;
 use Filament\Pages\Dashboard\Concerns\HasFiltersForm;
 use Filament\Schemas\Components\Section;
+use Filament\Forms\Components\Select;
 use Filament\Schemas\Schema;
 
 class Dashboard extends BaseDashboard
@@ -82,6 +84,12 @@ class Dashboard extends BaseDashboard
 
     public function mount(): void
     {
+        if (auth()->user()?->isAdmin()) {
+            $this->redirect(ElectionResource::getUrl('index'));
+
+            return;
+        }
+
         $this->redirectRoute('committee');
     }
 }

@@ -9,10 +9,19 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Election extends Model
 {
-    /** @use HasFactory<\Database\Factories\ElectionFactory> */
     use HasFactory;
 
-    protected $fillable = ['title', 'slug', 'description', 'organization', 'status', 'starts_at', 'ends_at', 'allow_blank_vote', 'show_live_results'];
+    protected $fillable = [
+        'title',
+        'slug',
+        'description',
+        'organization',
+        'status',
+        'starts_at',
+        'ends_at',
+        'allow_blank_vote',
+        'show_live_results',
+    ];
 
     protected function casts(): array
     {
@@ -25,18 +34,30 @@ class Election extends Model
         ];
     }
 
-    public function candidates(): HasMany { return $this->hasMany(Candidate::class)->orderBy('sort_order'); }
-    public function participations(): HasMany { return $this->hasMany(Participation::class); }
-    public function ballots(): HasMany { return $this->hasMany(Ballot::class); }
-    
+    public function candidates(): HasMany
+    {
+        return $this->hasMany(Candidate::class)->orderBy('sort_order');
+    }
+
+    public function participations(): HasMany
+    {
+        return $this->hasMany(Participation::class);
+    }
+
+    public function ballots(): HasMany
+    {
+        return $this->hasMany(Ballot::class);
+    }
 
     public function isOpen(): bool
     {
         return $this->status === ElectionStatus::Active
-            && $this->starts_at 
+            && $this->starts_at
             && $this->ends_at
             && now()->between($this->starts_at, $this->ends_at);
     }
+
+    /** 'open' | 'upcoming' | 'closed' */
     public function phase(): string
     {
         if ($this->status === ElectionStatus::Closed
@@ -46,9 +67,10 @@ class Election extends Model
 
         return $this->isOpen() ? 'open' : 'upcoming';
     }
+
+    /** Hasil boleh tampil setelah ditutup, atau selama pemungutan bila panitia mengaktifkan toggle. */
     public function resultsVisible(): bool
     {
-        return $this->phase() === 'closed' || $this->show_live_results;
+        return $this->phase() === 'closed' || (bool) $this->show_live_results;
     }
-    
 }

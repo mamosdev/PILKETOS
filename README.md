@@ -1,58 +1,41 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+Ini akun uji dari instruksiku di Segmen 2 dan 8. Karena database di laptop barumu bisa berbeda (pemilihanmu sekarang pilketos-2027, bukan pilketos-2026 dari seeder), aku tidak bisa memastikan akun itu ada.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Peran	Login	Alamat
+Admin	admin@pilketos.test / password	/admin
+Pemantau	monitor@pilketos.test / uji-coba-123	/admin
+Pemilih demo	NISN 0084920199 / token OSIS26	modal "Mulai Memilih"
 
-## About Laravel
+Akun pemantau hanya ada kalau kamu menjalankan checkpoint Segmen 8. Itu pun dibuat lewat tinker, bukan seeder. Pemilih demo dibuat seeder untuk pemilihan 2026, jadi di pemilihan 2027-mu pemilih itu tidak terdaftar.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Cek dan pulihkan lewat php artisan tinker:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+php
+App\Models\User::select('id','name','email','role')->get();   // daftar akun panitia
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Admin dan pemantau:
 
-## Learning Laravel
+php
+$u = App\Models\User::firstOrCreate(['email' => 'admin@pilketos.test'], ['name' => 'Panitia', 'password' => 'password']);
+$u->forceFill(['role' => 'admin', 'password' => 'password'])->save();
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+$m = App\Models\User::firstOrCreate(['email' => 'monitor@pilketos.test'], ['name' => 'Pemantau', 'password' => 'uji-coba-123']);
+$m->forceFill(['role' => 'monitor'])->save();
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Pemilih demo di pemilihan 2027:
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+php
+$e = App\Models\Election::where('slug', 'pilketos-2027')->first();
+$v = App\Models\Voter::firstOrCreate(['identifier' => '0084920199'], ['name' => 'Raka Pratama', 'group_name' => 'XI MIPA 2', 'cohort' => 'XI']);
+$e->participations()->updateOrCreate(['voter_id' => $v->id], [
+    'token_hash' => App\Support\TokenGenerator::hash('OSIS26'),
+    'token_issued_at' => now(), 'has_voted' => false, 'voted_at' => null,
+]);
 
-## Agentic Development
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+1. Hapus Public/hot
+2. Install ulang composer 
+''' composer install
+3. Install ulang npm 
+'''npm install
+4. '''php artisan optimize:clear
+5. composer run dev

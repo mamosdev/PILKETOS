@@ -87,7 +87,8 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         DB::prohibitDestructiveCommands($this->app->isProduction());
-        URL::forceHttps($this->app->isProduction());
+        // URL::forceHttps($this->app->isProduction());
+        URL::forceHttps(str_starts_with((string) config('app.url'), 'https://'));
 
         $this->registerAuditTrail();
     }
