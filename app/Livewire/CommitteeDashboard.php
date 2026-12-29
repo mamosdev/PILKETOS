@@ -16,11 +16,11 @@ class CommitteeDashboard extends Component
     use WithPagination;
 
     private const BAR_PALETTE = [
-        ['badge' => 'bg-blue-100 text-blue-950', 'bar' => 'bg-blue-800'],
-        ['badge' => 'bg-indigo-100 text-indigo-950', 'bar' => 'bg-indigo-600'],
-        ['badge' => 'bg-amber-100 text-amber-950', 'bar' => 'bg-amber-500'],
+        ['badge' => 'bg-blue-100 text-blue-950',   'bar' => 'bg-blue-600'],
         ['badge' => 'bg-emerald-100 text-emerald-950', 'bar' => 'bg-emerald-600'],
-        ['badge' => 'bg-rose-100 text-rose-950', 'bar' => 'bg-rose-600'],
+        ['badge' => 'bg-amber-100 text-amber-950',  'bar' => 'bg-amber-500'],
+        ['badge' => 'bg-rose-100 text-rose-950',    'bar' => 'bg-rose-600'],
+        ['badge' => 'bg-violet-100 text-violet-950','bar' => 'bg-violet-600'],
     ];
 
     private const COHORT_PALETTE = [
@@ -130,15 +130,16 @@ class CommitteeDashboard extends Component
 
         $total = (int) $counts->sum();
 
-        $rows = $e->candidates->values()->map(function ($c, $i) use ($counts, $total) {
+        $rows = $e->candidates->values()->map(function ($c) use ($counts, $total) {
             $votes = (int) ($counts[$c->id] ?? 0);
+            $idx = max(0, ((int) $c->number) - 1);
 
             return [
                 'number' => $c->number,
                 'name' => $c->display_name,
                 'votes' => $votes,
                 'pct' => $total ? round($votes / $total * 100, 1) : 0,
-            ] + self::BAR_PALETTE[$i % count(self::BAR_PALETTE)];
+            ] + self::BAR_PALETTE[$idx % count(self::BAR_PALETTE)];
         })->all();
 
         return [
